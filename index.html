@@ -1,234 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8" />
-<title>AmpBass PWA — Ampero Mini</title>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta charset="utf-8">
+<title>AmpBass — BassFX PWA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-
-<!-- iOS / PWA hints -->
+<meta name="description" content="AmpBass: use o celular como retorno de fone Bluetooth. BassFX para Ampero Mini via USB, com EQ, limitador e osciloscópio.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<!-- Tailwind -->
-<script src="https://cdn.tailwindcss.com"></script>
-
-<style>
-html,body{
-  background:#020617;
-  color:#e5e7eb;
-  font-family:system-ui,-apple-system,sans-serif;
-  height:100%;
-}
-.section{
-  border:1px solid #1e293b;
-  border-radius:18px;
-  padding:1rem;
-}
-label{font-size:.7rem;color:#9ca3af}
-canvas{background:#000;border-radius:12px;width:100%;height:120px}
-.btn{padding:1rem;border-radius:16px;font-weight:800}
-</style>
+<meta name="apple-mobile-web-app-title" content="AmpBass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
 </head>
+<body>
+<main class="app">
+  <header class="header">
+    <h1>🎸 AmpBass</h1>
+    <p class="subtitle">BassFX PWA • Ampero Mini • USB Audio • Retorno Bluetooth</p>
+  </header>
 
-<body class="p-4 max-w-md mx-auto flex flex-col min-h-screen">
-
-<header class="text-center mb-3">
-  <h1 class="text-xl font-bold">🎸 BassFX PWA</h1>
-  <p class="text-[10px] text-gray-400">Ampero Mini • USB Audio • Line Ready</p>
-</header>
-
-<main class="flex-1">
-  <section class="section mb-3">
-    <canvas id="scope"></canvas>
-    <div class="text-[11px] text-gray-400 mt-2">
-      Status: <span id="status">Desconectado</span>
+  <section class="card" aria-label="Monitor">
+    <canvas id="scope" width="640" height="120" aria-label="Osciloscópio do sinal"></canvas>
+    <div class="meter-row">
+      <div class="meter" aria-hidden="true"><div id="levelBar" class="meter-fill"></div></div>
+      <span id="clipLed" class="clip" title="Clipping">CLIP</span>
     </div>
+    <p class="status-line">Status: <strong id="status">Desconectado</strong></p>
+    <p id="latency" class="hint"></p>
+    <p id="errorBox" class="error" role="alert" hidden></p>
   </section>
 
-  <section class="grid grid-cols-2 gap-3 mb-3">
-    <button id="power" class="btn bg-green-700">LIGAR</button>
-    <button id="mic" class="btn bg-yellow-500 text-black">MIC ON</button>
+  <section class="card">
+    <label for="inputDevice">Entrada de áudio</label>
+    <select id="inputDevice"></select>
+    <p class="hint">O Ampero Mini aparece aqui quando conectado via USB. Se não aparecer, toque em “Atualizar dispositivos” depois de permitir o microfone.</p>
+    <div class="row">
+      <button id="refreshDevices" class="btn btn-secondary" type="button">Atualizar dispositivos</button>
+      <button id="requestMic" class="btn btn-secondary" type="button">Permitir microfone</button>
+    </div>
+    <label for="outputDevice">Saída (fone / Bluetooth)</label>
+    <select id="outputDevice"></select>
+    <p id="btWarning" class="hint warn" hidden>⚠️ Retorno Bluetooth tem atraso alto (geralmente 150–300 ms). Para tocar ao vivo, prefira fone com fio.</p>
   </section>
 
-  <section class="section mb-3">
-    <label>INPUT GAIN (LINE)</label>
-    <input id="gain" type="range" min="0.5" max="1.5" step="0.01" value="1" class="w-full">
+  <section class="actions">
+    <button id="power" class="btn btn-power" type="button">LIGAR</button>
+    <button id="mic" class="btn btn-mic" type="button" aria-pressed="true">MIC ON</button>
   </section>
 
-  <section class="section">
-    <label>MASTER</label>
-    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85" class="w-full">
+  <section class="card">
+    <h2>Equalizador — baixo</h2>
+    <label for="eqLow">Graves <span id="eqLowVal">0 dB</span></label>
+    <input id="eqLow" type="range" min="-12" max="12" step="1" value="0">
+    <label for="eqMid">Médios <span id="eqMidVal">0 dB</span></label>
+    <input id="eqMid" type="range" min="-12" max="12" step="1" value="0">
+    <label for="eqHigh">Agudos <span id="eqHighVal">0 dB</span></label>
+    <input id="eqHigh" type="range" min="-12" max="12" step="1" value="0">
   </section>
+
+  <section class="card">
+    <h2>Nível</h2>
+    <label for="gain">Input gain <span id="gainVal">1,00×</span></label>
+    <input id="gain" type="range" min="0" max="2" step="0.01" value="1">
+    <label for="volume">Master <span id="volumeVal">85%</span></label>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85">
+    <p class="hint">Limitador ligado: −6 dB, razão 12:1. Protege o fone de picos.</p>
+  </section>
+
+  <footer class="footer">AmpBass • PWA • funciona offline depois da primeira visita</footer>
 </main>
-
-<footer class="text-center text-[10px] text-gray-500 mt-4">
-  BassFX • PWA • USB Audio
-</footer>
-
-<script>
-/* =====================================================
-   SINGLE-FILE PWA (manifest + serviceWorker inline)
-   ===================================================== */
-(function(){
-  const manifest = {
-    name: "BassFX PWA",
-    short_name: "BassFX",
-    start_url: ".",
-    display: "standalone",
-    theme_color: "#020617",
-    background_color: "#020617",
-    description: "BassFX — otimizado para Ampero Mini USB",
-    icons: [{
-      src: "data:image/svg+xml;utf8,"+encodeURIComponent(`
-        <svg xmlns='http://www.w3.org/2000/svg' width='512' height='512'>
-          <rect width='512' height='512' rx='96' fill='#020617'/>
-          <text x='50%' y='55%' text-anchor='middle' font-size='220'>🎸</text>
-        </svg>`),
-      sizes: "512x512",
-      type: "image/svg+xml"
-    }]
-  };
-
-  const link = document.createElement("link");
-  link.rel = "manifest";
-  link.href = URL.createObjectURL(new Blob(
-    [JSON.stringify(manifest)],
-    {type:"application/json"}
-  ));
-  document.head.appendChild(link);
-
-  if("serviceWorker" in navigator){
-    const swCode = `
-      self.addEventListener("install", e=>{
-        self.skipWaiting();
-      });
-      self.addEventListener("activate", e=>{
-        self.clients.claim();
-      });
-      self.addEventListener("fetch", e=>{
-        e.respondWith(fetch(e.request).catch(()=>new Response("",{status:504})));
-      });
-    `;
-    const swBlob = new Blob([swCode],{type:"text/javascript"});
-    navigator.serviceWorker.register(URL.createObjectURL(swBlob));
-  }
-})();
-
-/* =====================================================
-   AUDIO ENGINE — AMPER0 MINI USB ONLY
-   ===================================================== */
-let ctx, source, trim, gainNode, limiter, master, analyser, stream;
-let running=false, micOn=true;
-
-const $=id=>document.getElementById(id);
-const scope=$("scope"), c=scope.getContext("2d");
-
-async function getAmpero(){
-  const devs=await navigator.mediaDevices.enumerateDevices();
-  return devs.find(d=>
-    d.kind==="audioinput" &&
-    /ampero|hotone|usb audio|uac/i.test(d.label)
-  );
-}
-
-$("power").onclick=async()=>{
-  if(running){
-    ctx.close();
-    stream.getTracks().forEach(t=>t.stop());
-    running=false;
-    $("power").textContent="LIGAR";
-    $("power").className="btn bg-green-700";
-    $("status").textContent="Desconectado";
-    return;
-  }
-
-  const dev=await getAmpero();
-  if(!dev){
-    alert("Ampero Mini USB não detectado");
-    return;
-  }
-
-  ctx=new (window.AudioContext||webkitAudioContext)({
-    latencyHint:"interactive",
-    sampleRate:48000
-  });
-
-  stream=await navigator.mediaDevices.getUserMedia({
-    audio:{
-      deviceId:{exact:dev.deviceId},
-      channelCount:2,
-      sampleRate:48000,
-      echoCancellation:false,
-      noiseSuppression:false,
-      autoGainControl:false
-    }
-  });
-
-  source=ctx.createMediaStreamSource(stream);
-
-  trim=ctx.createGain(); trim.gain.value=.8;
-  gainNode=ctx.createGain(); gainNode.gain.value=+$("gain").value;
-
-  limiter=ctx.createDynamicsCompressor();
-  limiter.threshold.value=-6;
-  limiter.ratio.value=12;
-  limiter.attack.value=0.003;
-  limiter.release.value=0.25;
-
-  master=ctx.createGain(); master.gain.value=+$("volume").value;
-  analyser=ctx.createAnalyser(); analyser.fftSize=1024;
-
-  source.connect(trim).connect(gainNode)
-    .connect(limiter).connect(master)
-    .connect(analyser).connect(ctx.destination);
-
-  running=true;
-  $("power").textContent="DESLIGAR";
-  $("power").className="btn bg-red-700";
-  $("status").textContent="Ampero Mini USB conectado";
-  draw();
-};
-
-$("mic").onclick=()=>{
-  micOn=!micOn;
-  gainNode && (gainNode.gain.value=micOn?+$("gain").value:0);
-  $("mic").textContent=micOn?"MIC ON":"MIC OFF";
-};
-
-$("gain").oninput=e=>{
-  gainNode && micOn && (gainNode.gain.value=+e.target.value);
-};
-$("volume").oninput=e=>{
-  master && (master.gain.value=+e.target.value);
-};
-
-/* =====================================================
-   OSCILLOSCOPE
-   ===================================================== */
-function draw(){
-  if(!running) return;
-  requestAnimationFrame(draw);
-
-  scope.width=scope.offsetWidth;
-  scope.height=scope.offsetHeight;
-
-  const data=new Uint8Array(analyser.fftSize);
-  analyser.getByteTimeDomainData(data);
-
-  c.fillStyle="#000";
-  c.fillRect(0,0,scope.width,scope.height);
-  c.strokeStyle="#ef4444";
-  c.lineWidth=2;
-  c.beginPath();
-
-  for(let i=0;i<data.length;i+=3){
-    const x=i*scope.width/data.length;
-    const y=data[i]/255*scope.height;
-    i?c.lineTo(x,y):c.moveTo(x,y);
-  }
-  c.stroke();
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
