@@ -10,12 +10,12 @@ Estudar baixo com fone sem depender de amplificador nem de app pago — usando o
 
 ## A solução
 
-PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web Audio API e sai no fone (com fio ou Bluetooth). Interface limpa: na tela principal só medidor, estado, LIGAR/MIC e master; dispositivos, input gain e EQ ficam em **Ajustes**.
+PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web Audio API e sai no fone (com fio ou Bluetooth). Interface igual à do SynTeclado: duas telas no celular — **Tocar** (estado do retorno em destaque, osciloscópio e master) e **Ajustar** (grupos recolhíveis por função: dispositivos, ganho, EQ, como usar) — com status e medidor sempre visíveis nas duas, barra inferior grafite com LIGAR/MIC e as duas telas lado a lado no notebook.
 
 - **Estrutura de ganho honesta:** medidor lê a entrada crua (antes do gain), em dB, com alvo de média ~−18 dB e picos entre −12 e −6 dB, pico segurado, CLIP que fica aceso até limpar e orientação em texto (fraco / bom / saturando — e onde corrigir: primeiro na saída USB do Ampero).
 - **Latência sem mentira:** mostra a estimativa de saída do navegador e avisa que o Bluetooth soma ~120–240 ms por fora, sem o navegador medir. Codec (SBC/AAC/aptX) a Web API não expõe — o app diz isso e aponta o modo de baixa latência do Android/fone.
 - **Operação:** tela acesa (Wake Lock) enquanto ligado, ações grandes na zona do polegar, tema claro/escuro seguindo o sistema, safe areas, layout largo no notebook com atalhos (Espaço, M, ↑/↓, R).
-- **Visual:** identidade da Casium (grafite + cobre, IBM Plex Sans/Mono, sem azul) com o padrão de componentes dos espaços do David (cartões de raio 14 com borda e sombra suave, chips pill de estado, botão primário pill no cobre, eyebrow uppercase, Ajustes recolhido). Sem fonte externa: offline continua de verdade.
+- **Visual:** mesma interface do SynTeclado — identidade da Casium (grafite + cobre, IBM Plex Sans/Mono, sem azul) com o padrão de componentes dos espaços do David (cartões de raio 14, chips, marca espaçada, eyebrow uppercase), alternância Tocar/Ajustar lembrada ao reabrir e grupos que abrem sozinhos no notebook. Sem fonte externa: offline continua de verdade.
 - **Confiabilidade:** se a entrada cair (cabo USB), o app avisa, mostra **Reconectar** e tenta sozinho quando o dispositivo reaparece; erro sempre visível com próximo passo; precheck de HTTPS/captura/Web Audio/tela acesa.
 - EQ simples de 3 bandas (o que já existia), input gain, master salvo no aparelho e limitador de proteção (−6 dB, 12:1 — segura pico para proteger o fone, não é efeito).
 - Instala como app e funciona offline depois da primeira visita; service worker network-first, então versão nova não fica presa em cache velho.
@@ -24,7 +24,7 @@ PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web 
 
 1. Abra o site no Chrome do Android (ou do notebook).
 2. Conecte o Ampero Mini via USB (OTG).
-3. Toque em **LIGAR** — na primeira vez, permita o microfone. Se precisar trocar entrada/saída, abra **Ajustes**.
+3. Toque em **LIGAR** — na primeira vez, permita o microfone. Se precisar trocar entrada/saída, abra a tela **Ajustar**.
 4. Toque uma nota forte e ajuste pela orientação do medidor: média perto de −18 dB, picos entre −12 e −6 dB.
 
 ## Stack

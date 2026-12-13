@@ -26,12 +26,31 @@ const uniqueIds = [...new Set(idsUsed)];
 check('todos os IDs do JS existem no HTML',
   uniqueIds.every((id) => html.includes(`id="${id}"`)));
 
-/* Interface limpa: principal enxuta, resto em Ajustes recolhido */
-check('Ajustes recolhido por padrão (details sem open)',
-  /<details class="card settings">/.test(html));
-check('master na tela principal', html.indexOf('id="volume"') < html.indexOf('<details'));
-check('EQ dentro de Ajustes', html.indexOf('id="eqLow"') > html.indexOf('<details'));
-check('dispositivos dentro de Ajustes', html.indexOf('id="inputDevice"') > html.indexOf('<details'));
+/* Interface igual à do SynTeclado: duas telas Tocar/Ajustar, status e
+   medidor sempre visíveis, grupos recolhíveis, barra inferior grafite */
+check('alternância Tocar/Ajustar', html.includes('id="viewSwitch"') &&
+  html.includes('>Tocar</button>') && html.includes('>Ajustar</button>'));
+check('duas telas (playView/adjustView)', html.includes('id="playView"') && html.includes('id="adjustView"'));
+check('status/medidor fora das telas (sempre visível)',
+  html.indexOf('id="statusCard"') < html.indexOf('id="playView"') &&
+  html.indexOf('id="clipLed"') < html.indexOf('id="playView"'));
+check('estado em destaque na tela Tocar', html.includes('id="stateDisplay"') && js.includes('shortState'));
+check('master na tela Tocar', html.indexOf('id="volume"') > html.indexOf('id="playView"') &&
+  html.indexOf('id="volume"') < html.indexOf('id="adjustView"'));
+check('grupos recolhíveis por função (4)', (html.match(/<details class="group/g) || []).length === 4);
+check('EQ dentro de grupo no Ajustar', html.indexOf('id="eqLow"') > html.indexOf('id="adjustView"'));
+check('dispositivos dentro de grupo no Ajustar', html.indexOf('id="inputDevice"') > html.indexOf('id="adjustView"'));
+check('barra inferior grafite com LIGAR/MIC', html.includes('id="thumbBar"') &&
+  html.indexOf('id="power"') > html.indexOf('id="thumbBar"') &&
+  html.indexOf('id="mic"') > html.indexOf('id="thumbBar"') &&
+  css.includes('backdrop-filter: blur(10px)'));
+check('tela escolhida lembrada', js.includes("VIEW_KEY = 'ampbass_view'") && js.includes('view-adjust'));
+check('grupos abrem no notebook, só o primeiro no celular',
+  js.includes('syncGroupsOpen') && js.includes("(min-width: 1024px)"));
+check('marca espaçada como a do SynTeclado', html.includes('<strong>AMPBASS</strong>') &&
+  html.includes('<span>RETORNO PESSOAL</span>') && css.includes('letter-spacing: .24em'));
+const allIds = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+check('nenhum ID duplicado', new Set(allIds).size === allIds.length);
 check('botão Reconectar existe e começa escondido',
   /id="reconnect"[^>]*hidden/.test(html));
 
@@ -65,11 +84,12 @@ check('atalhos de notebook', js.includes("event.code === 'Space'") && js.include
 check('mesma chave de ajustes da v2', js.includes("SETTINGS_KEY = 'ampbass-settings-v2'"));
 check('sem CDN', !/https?:\/\//.test(html.replace('david-casimiro.github.io', '')));
 check('service worker network-first', sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'));
-check('cache versionado novo', sw.includes("ampbass-v4"));
+check('cache versionado novo', sw.includes("ampbass-v5"));
 check('manifest instalável', manifest.display === 'standalone' && Boolean(manifest.name));
 check('tema segue o sistema', css.includes('prefers-color-scheme: dark'));
 check('safe areas', css.includes('safe-area-inset-bottom') && css.includes('safe-area-inset-top'));
-check('layout largo no notebook', css.includes('@media (min-width: 900px)'));
+check('layout largo no notebook (telas lado a lado)',
+  css.includes('@media (min-width: 1024px)') && css.includes('"status adjust" "play adjust"'));
 check('alvos grandes', css.includes('min-height: 60px') && css.includes('min-height: 52px'));
 
 /* Estilo Casium + padrão dos espaços */
@@ -88,7 +108,7 @@ check('tipografia Casium sem fonte externa',
 check('eyebrow e chips pill dos espaços',
   html.includes('class="eyebrow"') && css.includes('border-radius: 999px'));
 check('primário cobre com texto grafite',
-  css.includes('.btn-power { background: var(--accent-bright); color: var(--on-accent)')); 
+  css.includes('.power { background: var(--accent-bright) !important; color: var(--on-accent) !important;'));
 
 console.log(`\n${passed} ok, ${failed} falhas`);
 process.exit(failed ? 1 : 0);

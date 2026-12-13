@@ -1,10 +1,10 @@
-/* AmpBass — identidade Casium (grafite + cobre, IBM Plex) com o padrão
-   de componentes dos espaços do David (tokens --bg/--surface/--dim/
-   --border/--accent/--accent-soft, raio 14, chips pill, botão primário
-   pill no acento, eyebrow uppercase, safe areas, alvos >= 48px).
-   Tokens de cor extraídos do site da Casium (casium-systems-technology)
-   e do dashboard CASIUM AI; estrutura dos espaços Painel de Projetos,
-   Hoje, Setup, Entregas a receber e Espaço da Família.
+/* AmpBass — interface igual à do SynTeclado (13/12/2026): linguagem
+   visual da Casium (grafite + cobre, IBM Plex) + padrão de componentes
+   dos espaços (--bg/--surface/--dim/--border/--accent/--accent-soft,
+   cartão raio 14, chips). Duas telas no celular (Tocar / Ajustar),
+   lado a lado no notebook, status/medidor sempre visíveis e barra
+   inferior grafite com blur. Só desenho e organização — motor de
+   áudio, ajustes salvos e o básico sem efeito são os mesmos.
    Sem fonte externa: offline de verdade (IBM Plex entra se já estiver
    no aparelho; senão, fonte do sistema). */
 * { box-sizing: border-box; }
@@ -14,13 +14,21 @@
   --bg: #f2f1ee; --surface: #ffffff; --surface-alt: #e9e7e2;
   --text: #1d1d20; --dim: #55534e; --border: #d8d5cd;
   --accent: #a05e2c; --accent-bright: #c07f3e; --accent-soft: #f0e2cf;
-  --on-accent: #1c130a; --graphite: #17171a; --on-dark: #ece9e2;
+  --on-accent: #1c130a; --graphite: #17171a; --graphite-2: #1f1f23;
+  --on-dark: #ece9e2; --on-dark-2: #a9a49a;
   --radius: 14px;
   --shadow: 0 1px 2px rgb(23 23 26 / .06), 0 8px 24px rgb(23 23 26 / .06);
-  --shadow-action: 0 10px 28px rgb(23 23 26 / .22);
+  /* nomes do SynTeclado, mesmos valores */
+  --copper: var(--accent); --copper-bright: var(--accent-bright);
+  --panel: var(--surface); --panel2: var(--surface-alt);
+  --line: var(--border); --muted: var(--dim); --on-copper: var(--on-accent);
+  --copper-strong: var(--accent);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   /* Semânticos fora da marca (nunca cobre como aviso) */
   --scope-bg: #17171a; --scope-line: #e0a05e;
-  --meter-bg: #e9e7e2; --ok: #5f7355; --hot: #b97a0c; --clip: #c92a2a;
+  --ok: #5f7355; --hot: #b97a0c; --clip: #c92a2a;
+  --danger: #b91c1c; --danger-bg: #991b1b;
   --warn: #8a5a00; --error-bg: #fdf0ee; --error-border: #eec9c2; --error-text: #8c2b1d;
   --focus: #a05e2c;
 }
@@ -32,144 +40,184 @@
     --accent: #cf8a4b; --accent-bright: #e0a05e; --accent-soft: #3a2c1e;
     --on-accent: #1c130a;
     --shadow: 0 1px 2px rgb(0 0 0 / .35), 0 8px 24px rgb(0 0 0 / .3);
-    --shadow-action: 0 10px 28px rgb(0 0 0 / .5);
+    --copper-strong: var(--accent-bright);
     --scope-bg: #101013; --scope-line: #e0a05e;
-    --meter-bg: #232326; --ok: #9db38d; --hot: #d99a26; --clip: #f26d6d;
+    --ok: #9db38d; --hot: #d99a26; --clip: #f26d6d;
+    --danger: #f87171;
     --warn: #e0a05e; --error-bg: #2b1a17; --error-border: #6e3a32; --error-text: #f0c9c0;
     --focus: #e0a05e;
   }
 }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased; }
-.app {
-  max-width: 560px; margin: 0 auto; min-height: 100dvh;
-  padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
-           calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  display: flex; flex-direction: column; gap: 14px;
+  line-height: 1.55; -webkit-font-smoothing: antialiased; touch-action: manipulation; }
+body { padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r))
+    calc(104px + var(--safe-b)) calc(14px + var(--safe-l));
+  max-width: 1280px; margin: 0 auto; }
+
+/* Marca espaçada, como a do SynTeclado/Casium */
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+h1 { margin: 0; line-height: 1.05; }
+h1 strong { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: .24em; }
+h1 span { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .62rem; font-weight: 500; letter-spacing: .34em; color: var(--copper);
+  margin-top: 4px; }
+header p { margin: 0; color: var(--muted); font-size: .75rem; text-align: right; line-height: 1.4; }
+
+/* Alternância Tocar / Ajustar (celular) */
+#viewSwitch { position: sticky; top: calc(8px + var(--safe-t)); z-index: 15;
+  display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 4px; margin-bottom: 12px; }
+#viewSwitch button { flex: 1; min-height: 52px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--muted); font-size: 1rem; font-weight: 700; cursor: pointer; }
+#viewSwitch button[aria-pressed="true"] { background: var(--copper-bright); color: var(--on-copper); }
+
+main { display: grid; gap: 12px; align-items: start; }
+#playView, #adjustView { display: grid; gap: 12px; align-content: start; }
+@media (max-width: 1023px) {
+  body.view-adjust #playView { display: none; }
+  body:not(.view-adjust) #adjustView { display: none; }
+}
+@media (min-width: 1024px) {
+  #viewSwitch { display: none; }
+  main { grid-template-columns: 380px 1fr;
+    grid-template-areas: "status adjust" "play adjust"; }
+  #statusCard { grid-area: status; }
+  #playView { grid-area: play; }
+  #adjustView { grid-area: adjust; }
+}
+@media (min-width: 1120px) {
+  #adjustView { grid-template-columns: 1fr 1fr; }
+  #adjustView .group-wide { grid-column: 1 / -1; }
 }
 
-/* Cabeçalho no padrão dos espaços: eyebrow mono uppercase + título display */
-.header { text-align: left; padding: 4px 2px 0; }
-.eyebrow { display: inline-block; margin: 0 0 10px; padding: 4px 11px;
-  border-radius: 999px; background: var(--accent-soft); color: var(--accent);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
-.header h1 { margin: 0 0 4px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.015em; }
-.header h1 .mark { color: var(--accent); }
-.subtitle { margin: 0; font-size: 0.85rem; color: var(--dim); line-height: 1.5; }
+.card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.eyebrow { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem;
+  font-weight: 500; letter-spacing: .14em; color: var(--copper);
+  margin: 0 0 8px; text-transform: uppercase; }
+.hint { font-size: .8rem; color: var(--muted); margin: 10px 0 0; line-height: 1.55; }
+.hint.warn { color: var(--warn); }
+kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 6px; padding: 1px 6px; font-size: .72rem; color: var(--text); }
 
-/* Cartões dos espaços: superfície + borda + raio 14 + sombra suave */
-.card { border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 18px; background: var(--surface); box-shadow: var(--shadow); }
-.card h2 { margin: 0 0 12px; font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.72rem; font-weight: 500; text-transform: uppercase;
-  letter-spacing: .14em; color: var(--dim); }
-.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.card-head h2 { margin: 0; }
-canvas { background: var(--scope-bg); border: 1px solid var(--border);
-  border-radius: 10px; width: 100%; height: 120px; display: block; margin-top: 14px; }
-
-/* Medidor de entrada em dB: escala -60..0, alvo de média -18, pico bom -12..-6 */
-.meter { position: relative; height: 14px; background: var(--meter-bg); border-radius: 999px; margin-top: 14px; }
-.meter-fill { height: 100%; width: 0%; background: var(--ok); border-radius: 999px; transition: width 60ms linear; }
-.meter-fill.hot { background: var(--hot); }
-.meter-fill.clip { background: var(--clip); }
-.peak-hold { position: absolute; top: -3px; width: 3px; height: 20px; background: var(--text); border-radius: 2px; left: 0%; opacity: .85; }
-.meter-target { position: absolute; top: -3px; height: 20px; width: 2px; background: var(--accent);
-  /* -18 dB numa escala de -60..0 = 70% */
-  left: 70%; }
+/* Status / medidor — sempre visível, nas duas telas */
+#status { font-size: .95rem; margin: 0; min-height: 1.25em; line-height: 1.4; }
+.meterRow { display: flex; gap: 10px; align-items: center; margin-top: 26px; }
+#meterWrap { position: relative; flex: 1; height: 14px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 999px; }
+#levelBar { height: 100%; width: 0%; background: var(--ok); border-radius: 999px;
+  transition: width 60ms linear; }
+#levelBar.hot { background: var(--hot); }
+#levelBar.clip { background: var(--clip); }
+#peakHold { position: absolute; top: -3px; width: 3px; height: 20px;
+  background: var(--text); border-radius: 2px; left: 0%; opacity: .85; }
+.meterMark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--hot); }
+.meterMark span { position: absolute; top: -18px; left: -16px; font-size: .62rem;
+  color: var(--muted); white-space: nowrap; }
 .meter-scale { display: flex; justify-content: space-between;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.65rem; color: var(--dim); margin-top: 6px; }
+  font-size: .65rem; color: var(--dim); margin-top: 6px; }
 .meter-scale .scale-target { color: var(--accent); font-weight: 600; }
-.readings { font-size: 0.9rem; color: var(--dim); margin: 12px 0 0; }
+.readings { font-size: .9rem; color: var(--dim); margin: 12px 0 0; }
 .readings strong { color: var(--text); font-variant-numeric: tabular-nums; }
-/* CLIP como chip de estado dos espaços */
-.clip { min-height: 48px; min-width: 76px; padding: 8px 14px; cursor: pointer;
+#clipLed { min-height: 48px; min-width: 76px; padding: 6px 14px; cursor: pointer;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.72rem; font-weight: 600; letter-spacing: .12em;
+  font-size: .8rem; font-weight: 800; letter-spacing: .06em;
   color: var(--dim); background: var(--surface-alt);
   border: 1px solid var(--border); border-radius: 999px; }
-.clip.on { color: #fff; background: var(--clip); border-color: var(--clip); }
-
-.status-line { display: inline-flex; align-items: center; gap: 8px;
-  font-size: 0.82rem; color: var(--dim); margin: 14px 0 0;
-  background: var(--surface-alt); border: 1px solid var(--border);
-  border-radius: 999px; padding: 6px 13px; }
-.status-line strong { color: var(--text); }
-.hint { font-size: 0.82rem; color: var(--dim); margin: 10px 0 0; line-height: 1.55; }
-.hint.warn { color: var(--warn); }
+#clipLed.on { color: #fff; background: var(--clip); border-color: var(--clip); }
 .precheck { border-top: 1px dashed var(--border); padding-top: 12px;
-  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.72rem; }
-.error { font-size: 0.85rem; color: var(--error-text); background: var(--error-bg);
-  border: 1px solid var(--error-border); border-radius: 10px; padding: 11px 13px; margin: 12px 0 0; line-height: 1.55; }
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem; }
+.error { font-size: .85rem; color: var(--error-text); background: var(--error-bg);
+  border: 1px solid var(--error-border); border-radius: 10px; padding: 11px 13px;
+  margin: 12px 0 0; line-height: 1.55; }
 .reconnect { width: 100%; margin-top: 12px; }
 
-label { display: flex; justify-content: space-between; font-size: 0.82rem;
-  color: var(--dim); margin: 16px 0 4px; }
-label:first-of-type { margin-top: 0; }
-label span { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
-select { width: 100%; min-height: 52px; background: var(--surface-alt); color: var(--text);
-  border: 1px solid var(--border); border-radius: 10px; padding: 0 13px;
-  font-size: 1rem; font-family: inherit; }
-.row { display: flex; gap: 10px; margin-top: 12px; }
-.row .btn { flex: 1; }
+/* Estado do retorno em destaque (equivalente à música atual do Synt) */
+#stateDisplay { font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 800;
+  line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+#stateSub { color: var(--muted); font-size: .95rem; margin: 6px 0 14px; }
+canvas { background: var(--scope-bg); border: 1px solid var(--border);
+  border-radius: 10px; width: 100%; height: 120px; display: block; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
 
-/* Barra de ação na zona do polegar, como nos espaços */
-.actions { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-action); }
-.action-buttons { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
-.master { margin-top: 6px; }
-.master label { margin-top: 10px; font-size: 0.85rem; }
-.btn { min-height: 60px; border: 1px solid transparent; border-radius: 999px;
-  font-family: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; padding: 12px 18px;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.btn:active { transform: scale(.98); }
-/* Primário Casium: cobre com texto grafite; ligado vira grafite com borda cobre */
-.btn-power { background: var(--accent-bright); color: var(--on-accent); letter-spacing: .04em; }
-.btn-power:hover { background: #eda963; }
-.btn-power.on { background: var(--graphite); color: var(--on-dark); border-color: var(--accent); }
-.btn-power:disabled { opacity: .6; }
-/* MIC: chip grande dos espaços — soft quando ligado, neutro quando desligado */
-.btn-mic { background: var(--accent-soft); color: var(--accent); border-color: var(--border); }
-.btn-mic.off { background: var(--surface-alt); color: var(--dim); }
-.btn-secondary { background: var(--surface-alt); color: var(--text);
-  border-color: var(--border); font-size: 0.88rem; min-height: 52px; }
+/* Botões */
+button { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; min-height: 52px; padding: 10px 14px; font-family: inherit;
+  font-size: .98rem; font-weight: 700; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background .15s ease, transform .05s ease; }
+button:active { transform: scale(.98); }
 button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 2px solid var(--focus); outline-offset: 2px; }
-input[type="range"] { width: 100%; height: 48px; accent-color: var(--accent); margin: 0; }
-.footer { text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.68rem; letter-spacing: .06em; color: var(--dim);
-  padding-bottom: 4px; line-height: 1.7; }
-.shortcuts { display: none; }
 
-/* Ajustes recolhido, no padrão de cartão dos espaços */
-.settings { padding: 0; overflow: hidden; }
-.settings summary { min-height: 60px; display: flex; align-items: center;
-  justify-content: space-between; gap: 12px; padding: 0 18px; cursor: pointer;
-  font-weight: 600; list-style: none; }
-.settings summary::-webkit-details-marker { display: none; }
-.settings summary::after { content: "＋"; color: var(--accent); font-size: 1.1rem; }
-.settings[open] summary::after { content: "−"; }
-.settings summary span { color: var(--dim); font-size: 0.75rem; font-weight: 500; text-align: right; }
-.settings-body { padding: 0 18px 18px; border-top: 1px solid var(--border); }
-.settings-body h2 { margin-top: 20px; }
-.settings-subtitle { border-top: 1px dashed var(--border); padding-top: 20px; }
+/* Controles */
+label { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-size: .92rem; margin-top: 16px; }
+label:first-of-type { margin-top: 0; }
+label output { font-family: "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--surface-alt); border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 12px; min-width: 72px; text-align: center; font-size: .8rem; font-weight: 500;
+  color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 48px;
+  background: transparent; margin: 0; cursor: pointer; accent-color: var(--copper); }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px;
+  background: var(--panel2); border: 1px solid var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px;
+  border-radius: 50%; background: var(--copper-bright); border: 3px solid var(--surface);
+  margin-top: -13px; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 999px;
+  background: var(--panel2); border: 1px solid var(--line); }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%;
+  background: var(--copper-bright); border: 3px solid var(--surface); }
+select { background: var(--panel2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  font-size: 16px; min-height: 52px; width: 100%; font-family: inherit; }
+.fieldLabel { display: block; font-size: .92rem; margin: 0 0 6px; }
 
-/* Notebook: grade larga, monitor e ajustes lado a lado */
-@media (min-width: 900px) {
-  .app { max-width: 1080px; display: grid; grid-template-columns: 1.25fr 1fr; align-items: start; }
-  .header, .footer { grid-column: 1 / -1; }
-  .monitor { grid-column: 1; grid-row: 2; }
-  .settings { grid-column: 2; grid-row: 2; }
-  .actions { grid-column: 1 / -1; grid-row: 3; position: static;
-    max-width: 720px; width: 100%; margin: 0 auto; }
+/* Grupos recolhíveis (segundo plano) */
+details.group { background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+details.group[open] { border-color: color-mix(in srgb, var(--copper) 55%, var(--line)); }
+details.group summary { list-style: none; cursor: pointer; min-height: 60px;
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+details.group summary::-webkit-details-marker { display: none; }
+details.group summary .gTitle { font-size: 1.02rem; font-weight: 700; }
+details.group summary .gSub { display: block; font-size: .78rem; color: var(--muted);
+  font-weight: 400; margin-top: 2px; }
+details.group summary .chev { margin-left: auto; color: var(--copper-strong);
+  font-size: 1.1rem; transition: transform .15s ease; }
+details.group[open] summary .chev { transform: rotate(180deg); }
+.groupBody { padding: 2px 16px 16px; border-top: 1px solid var(--line); }
+
+/* Barra inferior: ações principais na zona do polegar */
+#thumbBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 8px;
+  padding: 8px calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l));
+  background: color-mix(in srgb, var(--graphite) 94%, transparent);
+  border-top: 1px solid #2c2c30; backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); }
+#thumbBar button { flex: 1; min-height: 60px; font-size: 1rem;
+  background: rgba(23, 23, 26, .35); color: var(--on-dark); border-color: #4a4a4f; }
+#thumbBar button:hover { border-color: var(--copper-bright); }
+.power { background: var(--accent-bright) !important; color: var(--on-accent) !important;
+  border-color: var(--accent-bright) !important; font-weight: 700; letter-spacing: .06em; }
+.power:hover { background: #eda963 !important; }
+.power.on { background: var(--danger-bg) !important; color: #fff !important;
+  border-color: var(--danger) !important; }
+.power:disabled { opacity: .6; }
+.inputbtn.off { color: var(--on-dark-2); }
+@media (min-width: 1024px) {
+  #thumbBar { left: auto; right: 16px; bottom: 16px; border: 1px solid var(--line);
+    border-radius: 16px; width: 440px; }
   canvas { height: 160px; }
-  .shortcuts { display: block; }
 }
+
+footer { text-align: center; color: var(--muted); margin-top: 16px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem;
+  letter-spacing: .06em; }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-  .btn:active { transform: none; }
+  * { transition: none !important; }
+  button:active { transform: none; }
 }

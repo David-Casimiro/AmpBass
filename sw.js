@@ -1,6 +1,6 @@
 /* AmpBass service worker — network-first: versão nova sempre que houver rede,
  * cache só como reserva offline (nunca prende versão velha). */
-const CACHE = 'ampbass-v4';
+const CACHE = 'ampbass-v5';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

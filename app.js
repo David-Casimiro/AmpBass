@@ -24,6 +24,7 @@ const EQ_LOW_FREQ = 100;
 const EQ_MID_FREQ = 800;
 const EQ_HIGH_FREQ = 3000;
 const SETTINGS_KEY = 'ampbass-settings-v2'; // mesma chave: ajustes antigos valem
+const VIEW_KEY = 'ampbass_view'; // tela Tocar/Ajustar lembrada, como no SynTeclado
 
 const METER_MIN_DB = -60;
 const METER_MAX_DB = 0;
@@ -53,6 +54,8 @@ const els = {
   eqLow: $('eqLow'), eqMid: $('eqMid'), eqHigh: $('eqHigh'),
   gainVal: $('gainVal'), volumeVal: $('volumeVal'),
   eqLowVal: $('eqLowVal'), eqMidVal: $('eqMidVal'), eqHighVal: $('eqHighVal'),
+  stateDisplay: $('stateDisplay'),
+  viewPlayBtn: $('viewPlayBtn'), viewAdjustBtn: $('viewAdjustBtn'),
 };
 
 const state = {
@@ -68,7 +71,22 @@ const state = {
 /* ---------- utilidades ---------- */
 function showError(message) { els.errorBox.textContent = message; els.errorBox.hidden = false; }
 function clearError() { els.errorBox.hidden = true; els.errorBox.textContent = ''; }
-function setStatus(text) { els.status.textContent = text; }
+/* Estado curto em destaque na tela Tocar (equivalente à música atual
+   do SynTeclado); o status completo continua no cartão de status. */
+function shortState(text) {
+  if (/tocando/i.test(text) || /^Conectado/.test(text)) return 'Tocando';
+  if (/pausado/i.test(text)) return 'Pausado';
+  if (/perdida|silenciada/i.test(text)) return 'Sem entrada';
+  if (/^Erro/.test(text)) return 'Erro';
+  if (/Microfone permitido/.test(text)) return 'Pronto';
+  if (/religando|reconect|reapareceu/i.test(text)) return 'Reconectando…';
+  if (/Desconectado/.test(text)) return 'Desconectado';
+  return 'Retorno';
+}
+function setStatus(text) {
+  els.status.textContent = text;
+  els.stateDisplay.textContent = shortState(text);
+}
 function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 function dbToMeterPercent(db) {
   return clamp(((db - METER_MIN_DB) / (METER_MAX_DB - METER_MIN_DB)) * 100, 0, 100);
@@ -592,6 +610,27 @@ document.addEventListener('keydown', (event) => {
     els.volume.dispatchEvent(new Event('input'));
   }
 });
+
+/* ---------- telas Tocar / Ajustar (mesmo desenho do SynTeclado) ---------- */
+function setView(adjust) {
+  document.body.classList.toggle('view-adjust', adjust);
+  els.viewPlayBtn.setAttribute('aria-pressed', String(!adjust));
+  els.viewAdjustBtn.setAttribute('aria-pressed', String(adjust));
+  try { localStorage.setItem(VIEW_KEY, adjust ? 'ajustar' : 'tocar'); } catch { /* sem memória, fica na tela atual */ }
+}
+els.viewPlayBtn.addEventListener('click', () => setView(false));
+els.viewAdjustBtn.addEventListener('click', () => setView(true));
+setView(localStorage.getItem(VIEW_KEY) === 'ajustar');
+/* No notebook os grupos já abrem (painéis lado a lado); no celular,
+   só o primeiro, para a tela de ajuste nascer limpa. */
+const wideScreen = window.matchMedia?.('(min-width: 1024px)');
+function syncGroupsOpen() {
+  document.querySelectorAll?.('details.group').forEach((group, i) => {
+    group.open = wideScreen?.matches ? true : i === 0;
+  });
+}
+syncGroupsOpen();
+wideScreen?.addEventListener?.('change', syncGroupsOpen);
 
 /* ---------- PWA + início ---------- */
 if ('serviceWorker' in navigator) {
