@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AmpBass">
+  <!-- Logo AmpBass em preto (13/12/2026) — versão monocromática da logo
+       oficial (cobre sobre grafite, em icon.svg): mesmo "A" angular com
+       travessa em onda sonora e nó da Casium no pé, em preto sólido e
+       fundo transparente. Para fundo claro e usos de uma cor só
+       (impressão, marca d'água). A logo do app continua a cobre/grafite. -->
+  <!-- A angular -->
+  <path d="M146 390 L256 122 L366 390" fill="none" stroke="#000000" stroke-width="56" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <!-- Travessa: onda do retorno -->
+  <polyline points="182,324 220,324 240,282 264,356 282,324 330,324" fill="none" stroke="#000000" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Nó Casium no pé direito (anel, centro transparente) -->
+  <path fill-rule="evenodd" fill="#000000" d="M349 390 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 M356 390 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0"/>
+</svg>

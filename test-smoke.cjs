@@ -127,6 +127,12 @@ check('logo no header, favicon e og:image',
   html.includes('property="og:image" content="icon.svg"'));
 check('service worker cacheia a logo nova',
   sw.includes("'./icon.svg'") && sw.includes("'./icon-maskable.svg'"));
+const pretoSvg = read('logo-ampbass-preto.svg');
+const pretoClaroSvg = read('logo-ampbass-preto-fundo-claro.svg');
+check('logo em preto monocromática (transparente + tile claro, sem cobre/azul)',
+  pretoSvg.includes('stroke="#000000"') && !pretoSvg.includes('<rect') &&
+  pretoClaroSvg.includes('#f2f1ee') && pretoClaroSvg.includes('stroke="#000000"') &&
+  !/#c47b3a|#2563eb|blue/i.test(pretoSvg + pretoClaroSvg));
 
 console.log(`\n${passed} ok, ${failed} falhas`);
 process.exit(failed ? 1 : 0);
