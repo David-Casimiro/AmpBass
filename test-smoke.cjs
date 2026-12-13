@@ -1,0 +1,76 @@
+/* AmpBass — smoke test estático (node test-smoke.cjs).
+ * Não prova áudio real (isso é no celular + Ampero); prova estrutura,
+ * compatibilidade de ajustes, offline e que nenhum efeito novo entrou. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const root = __dirname;
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const html = read('index.html');
+const css = read('styles.css');
+const js = read('app.js');
+const sw = read('sw.js');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+
+let passed = 0;
+let failed = 0;
+function check(name, condition) {
+  if (condition) { passed++; console.log(`ok - ${name}`); }
+  else { failed++; console.log(`FALHOU - ${name}`); }
+}
+
+/* IDs usados no JS existem no HTML */
+const idsUsed = [...js.matchAll(/\$\('([A-Za-z]+)'\)/g)].map((m) => m[1]);
+const uniqueIds = [...new Set(idsUsed)];
+check('todos os IDs do JS existem no HTML',
+  uniqueIds.every((id) => html.includes(`id="${id}"`)));
+
+/* Interface limpa: principal enxuta, resto em Ajustes recolhido */
+check('Ajustes recolhido por padrão (details sem open)',
+  /<details class="card settings">/.test(html));
+check('master na tela principal', html.indexOf('id="volume"') < html.indexOf('<details'));
+check('EQ dentro de Ajustes', html.indexOf('id="eqLow"') > html.indexOf('<details'));
+check('dispositivos dentro de Ajustes', html.indexOf('id="inputDevice"') > html.indexOf('<details'));
+check('botão Reconectar existe e começa escondido',
+  /id="reconnect"[^>]*hidden/.test(html));
+
+/* Sem efeito novo: só EQ 3 bandas que já existia + limiter de proteção */
+check('nenhum efeito novo (sem delay/reverb/chorus/compressor de efeito)',
+  !/createDelay|createConvolver|WaveShaper|chorus|reverb/i.test(js));
+check('EQ continua com 3 biquads', (js.match(/createBiquadFilter/g) || []).length === 3);
+check('limiter de proteção presente', js.includes('LIMITER_THRESHOLD_DB = -6'));
+
+/* Ganho honesto */
+check('medidor na entrada crua', js.includes('source.connect(state.inputAnalyser)'));
+check('alvo de média -18 dB', js.includes('TARGET_RMS_DB = -18'));
+check('clip travado (latch) com limpeza manual',
+  js.includes('clipLatched') && js.includes("els.clipLed.addEventListener('click'"));
+check('orientação fraco/bom/saturando', /Sinal fraco/.test(js) && /Nível bom/.test(js) && /Saturando/.test(js));
+
+/* Latência honesta */
+check('não chama baseLatency de entrada', !/ms \(entrada\)/.test(js));
+check('avisa atraso Bluetooth não medido', js.includes('120–240 ms') && /não mede|sem o navegador saber/.test(js + html));
+check('codec declarado como não exposto', /não é exposto pela Web API/.test(html));
+
+/* Operação e confiabilidade */
+check('Wake Lock com reacquisição', js.includes("wakeLock.request('screen')") && js.includes('visibilitychange'));
+check('queda de entrada tratada (track ended)', js.includes("addEventListener('ended'"));
+check('reconexão quando dispositivo reaparece', js.includes('devicechange') && js.includes('reconnectWanted'));
+check('precheck visível', js.includes('renderPrecheck') && html.includes('id="precheck"'));
+check('sem alert()', !/\balert\(/.test(js));
+check('atalhos de notebook', js.includes("event.code === 'Space'") && js.includes('ArrowUp'));
+
+/* Compatibilidade e PWA */
+check('mesma chave de ajustes da v2', js.includes("SETTINGS_KEY = 'ampbass-settings-v2'"));
+check('sem CDN', !/https?:\/\//.test(html.replace('david-casimiro.github.io', '')));
+check('service worker network-first', sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'));
+check('cache versionado novo', sw.includes("ampbass-v3"));
+check('manifest instalável', manifest.display === 'standalone' && Boolean(manifest.name));
+check('tema segue o sistema', css.includes('prefers-color-scheme: dark'));
+check('safe areas', css.includes('safe-area-inset-bottom') && css.includes('safe-area-inset-top'));
+check('layout largo no notebook', css.includes('@media (min-width: 900px)'));
+check('alvos grandes', css.includes('min-height: 60px') && css.includes('min-height: 52px'));
+
+console.log(`\n${passed} ok, ${failed} falhas`);
+process.exit(failed ? 1 : 0);

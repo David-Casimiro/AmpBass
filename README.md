@@ -1,42 +1,46 @@
-# AmpBass — BassFX PWA
+# AmpBass — retorno pessoal do contrabaixo
 
-O celular como retorno de fone para o contrabaixo: ligou o Ampero Mini via USB, abriu o app, ouviu.
+O celular como retorno de fone para o contrabaixo: ligou o Ampero Mini via USB, abriu o app, ouviu. Básico de propósito — sem efeito novo.
 
 **Site:** https://david-casimiro.github.io/AmpBass/
 
 ## O problema
 
-Estudar baixo com fone sem depender de amplificador nem de app pago — usando o celular que já está no bolso e a pedaleira que já está no chão.
+Estudar baixo com fone sem depender de amplificador nem de app pago — usando o celular que já está no bolso e a pedaleira que já está no chão. Bluetooth aqui é uso pessoal (estudar sem cabo); palco continua sendo com fio, como no SynTeclado.
 
 ## A solução
 
-PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pelo Web Audio API e sai no fone (com fio ou Bluetooth).
+PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web Audio API e sai no fone (com fio ou Bluetooth). Interface limpa: na tela principal só medidor, estado, LIGAR/MIC e master; dispositivos, input gain e EQ ficam em **Ajustes**.
 
-- Entrada USB (Ampero Mini / Hotone / USB Audio), detectada após a permissão do microfone; saída selecionável.
-- EQ de 3 bandas (graves 100 Hz, médios 800 Hz, agudos 3 kHz), input gain, master e limitador (−6 dB, 12:1).
-- Osciloscópio, medidor de nível e indicador CLIP; ajustes salvos no aparelho.
-- Instala como app e funciona offline depois da primeira visita (manifest + service worker).
+- **Estrutura de ganho honesta:** medidor lê a entrada crua (antes do gain), em dB, com alvo de média ~−18 dB e picos entre −12 e −6 dB, pico segurado, CLIP que fica aceso até limpar e orientação em texto (fraco / bom / saturando — e onde corrigir: primeiro na saída USB do Ampero).
+- **Latência sem mentira:** mostra a estimativa de saída do navegador e avisa que o Bluetooth soma ~120–240 ms por fora, sem o navegador medir. Codec (SBC/AAC/aptX) a Web API não expõe — o app diz isso e aponta o modo de baixa latência do Android/fone.
+- **Operação:** tela acesa (Wake Lock) enquanto ligado, ações grandes na zona do polegar, tema claro/escuro seguindo o sistema, safe areas, layout largo no notebook com atalhos (Espaço, M, ↑/↓, R).
+- **Confiabilidade:** se a entrada cair (cabo USB), o app avisa, mostra **Reconectar** e tenta sozinho quando o dispositivo reaparece; erro sempre visível com próximo passo; precheck de HTTPS/captura/Web Audio/tela acesa.
+- EQ simples de 3 bandas (o que já existia), input gain, master salvo no aparelho e limitador de proteção (−6 dB, 12:1 — segura pico para proteger o fone, não é efeito).
+- Instala como app e funciona offline depois da primeira visita; service worker network-first, então versão nova não fica presa em cache velho.
 
 ## Como usar
 
-1. Abra o site no Chrome do Android.
+1. Abra o site no Chrome do Android (ou do notebook).
 2. Conecte o Ampero Mini via USB (OTG).
-3. Toque em **Permitir microfone**, escolha a entrada (o Ampero aparece primeiro) e a saída.
-4. Toque em **LIGAR**.
+3. Toque em **LIGAR** — na primeira vez, permita o microfone. Se precisar trocar entrada/saída, abra **Ajustes**.
+4. Toque uma nota forte e ajuste pela orientação do medidor: média perto de −18 dB, picos entre −12 e −6 dB.
 
 ## Stack
 
 HTML · CSS · JavaScript (sem framework, sem CDN) · Web Audio API · PWA (manifest + service worker) · GitHub Pages
 
-Arquivos: `index.html` (interface), `styles.css` (visual mobile-first), `app.js` (motor de áudio), `sw.js` (cache offline), `manifest.webmanifest` + `icon.svg` (instalação).
+Arquivos: `index.html` (interface), `styles.css` (visual mobile-first + notebook), `app.js` (motor de áudio e operação), `sw.js` (offline network-first), `manifest.webmanifest` + `icon.svg` (instalação), `test-smoke.cjs` (verificação estática).
 
 ## O que aprendi
 
-- **Latência manda no desenho:** Bluetooth soma 150–300 ms — não serve para tocar ao vivo, só para ouvir/estudar. O app avisa isso em vez de fingir que está tudo bem.
+- **Latência manda no desenho:** Bluetooth soma ~120–240 ms — serve para retorno pessoal/estudo, não para palco. O app avisa isso em vez de fingir que está tudo bem, e não inventa codec que a Web API não expõe.
+- **Ganho se acerta na fonte:** medidor na entrada crua, com alvo e clip travado, vale mais que qualquer efeito. Saturação se corrige na saída do Ampero; gain no app não desfaz clip.
 - Permissão de microfone é a porta de entrada para enxergar dispositivos de áudio USB no navegador.
 
 ## Limitações honestas
 
-- Alvo é Chrome no Android (Web Audio + `getUserMedia`); iOS/Safari tem limites de áudio e de PWA.
-- A latência depende do aparelho, do Android e do fone. Bluetooth sempre soma atraso.
-- `setSinkId` (trocar a saída dentro do app) nem todo navegador suporta; quando não suporta, vale a saída escolhida no sistema.
+- Alvo é Chrome no Android/notebook (Web Audio + `getUserMedia`); iOS/Safari tem limites de áudio e de PWA.
+- A latência real depende do aparelho, do Android, do cabo/interface e do fone — só o teste com o Ampero prova. Bluetooth sempre soma atraso.
+- `setSinkId` (trocar a saída dentro do app) nem todo navegador suporta; quando não suporta, o app avisa e vale a saída escolhida no sistema.
+- Wake Lock depende do navegador/sistema; se cair, o app avisa em vez de falhar em silêncio.

@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>AmpBass — BassFX PWA</title>
+<title>AmpBass — retorno pessoal do contrabaixo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<meta name="description" content="AmpBass: use o celular como retorno de fone Bluetooth. BassFX para Ampero Mini via USB, com EQ, limitador e osciloscópio.">
+<meta name="description" content="AmpBass: celular como retorno pessoal de fone para o contrabaixo, Ampero Mini via USB. Básico, sem efeitos novos: nível honesto, tela acesa e reconexão visível.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,58 +19,85 @@
 <main class="app">
   <header class="header">
     <h1>🎸 AmpBass</h1>
-    <p class="subtitle">BassFX PWA • Ampero Mini • USB Audio • Retorno Bluetooth</p>
+    <p class="subtitle">Retorno pessoal do contrabaixo • Ampero Mini via USB • fone com fio ou Bluetooth</p>
   </header>
 
-  <section class="card" aria-label="Monitor">
-    <canvas id="scope" width="640" height="120" aria-label="Osciloscópio do sinal"></canvas>
-    <div class="meter-row">
-      <div class="meter" aria-hidden="true"><div id="levelBar" class="meter-fill"></div></div>
-      <span id="clipLed" class="clip" title="Clipping">CLIP</span>
+  <section class="card monitor" aria-label="Monitor de entrada">
+    <div class="card-head">
+      <h2>Entrada</h2>
+      <button id="clipLed" class="clip" type="button" title="Toque para limpar o aviso de clip" aria-pressed="false">CLIP</button>
     </div>
+    <canvas id="scope" width="960" height="180" aria-label="Osciloscópio do sinal de entrada"></canvas>
+
+    <div class="meter" aria-hidden="true">
+      <div id="levelBar" class="meter-fill"></div>
+      <div id="peakHold" class="peak-hold"></div>
+      <div class="meter-target" title="Alvo de pico"></div>
+    </div>
+    <div class="meter-scale" aria-hidden="true">
+      <span>−60</span><span>−40</span><span>−30</span><span class="scale-target">−18 alvo</span><span>−12</span><span>−6</span><span>0 dB</span>
+    </div>
+
+    <p class="readings">
+      Pico <strong id="peakDb">—</strong> · Média <strong id="rmsDb">—</strong>
+    </p>
+    <p id="gainAdvice" class="hint">Ligue e toque uma nota: o alvo é média perto de −18 dB, com picos entre −12 e −6 dB.</p>
+
     <p class="status-line">Status: <strong id="status">Desconectado</strong></p>
     <p id="latency" class="hint"></p>
+    <p id="wakeStatus" class="hint"></p>
     <p id="errorBox" class="error" role="alert" hidden></p>
+    <button id="reconnect" class="btn btn-secondary reconnect" type="button" hidden>Reconectar entrada</button>
   </section>
 
-  <section class="card">
-    <label for="inputDevice">Entrada de áudio</label>
-    <select id="inputDevice"></select>
-    <p class="hint">O Ampero Mini aparece aqui quando conectado via USB. Se não aparecer, toque em “Atualizar dispositivos” depois de permitir o microfone.</p>
-    <div class="row">
-      <button id="refreshDevices" class="btn btn-secondary" type="button">Atualizar dispositivos</button>
-      <button id="requestMic" class="btn btn-secondary" type="button">Permitir microfone</button>
+  <section class="actions" aria-label="Ações principais">
+    <div class="action-buttons">
+      <button id="power" class="btn btn-power" type="button">LIGAR</button>
+      <button id="mic" class="btn btn-mic" type="button" aria-pressed="true">MIC ON</button>
     </div>
-    <label for="outputDevice">Saída (fone / Bluetooth)</label>
-    <select id="outputDevice"></select>
-    <p id="btWarning" class="hint warn" hidden>⚠️ Retorno Bluetooth tem atraso alto (geralmente 150–300 ms). Para tocar ao vivo, prefira fone com fio.</p>
+    <div class="master">
+      <label for="volume">Master <span id="volumeVal">85%</span></label>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85">
+    </div>
   </section>
 
-  <section class="actions">
-    <button id="power" class="btn btn-power" type="button">LIGAR</button>
-    <button id="mic" class="btn btn-mic" type="button" aria-pressed="true">MIC ON</button>
-  </section>
+  <details class="card settings">
+    <summary>Ajustes <span>dispositivos · entrada · EQ</span></summary>
 
-  <section class="card">
-    <h2>Equalizador — baixo</h2>
-    <label for="eqLow">Graves <span id="eqLowVal">0 dB</span></label>
-    <input id="eqLow" type="range" min="-12" max="12" step="1" value="0">
-    <label for="eqMid">Médios <span id="eqMidVal">0 dB</span></label>
-    <input id="eqMid" type="range" min="-12" max="12" step="1" value="0">
-    <label for="eqHigh">Agudos <span id="eqHighVal">0 dB</span></label>
-    <input id="eqHigh" type="range" min="-12" max="12" step="1" value="0">
-  </section>
+    <div class="settings-body">
+      <h2>Dispositivos</h2>
+      <label for="inputDevice">Entrada de áudio</label>
+      <select id="inputDevice"></select>
+      <p class="hint">O Ampero Mini aparece aqui quando conectado via USB. Se não aparecer, permita o microfone e toque em “Atualizar dispositivos”.</p>
+      <div class="row">
+        <button id="refreshDevices" class="btn btn-secondary" type="button">Atualizar dispositivos</button>
+        <button id="requestMic" class="btn btn-secondary" type="button">Permitir microfone</button>
+      </div>
+      <label for="outputDevice">Saída (fone / Bluetooth)</label>
+      <select id="outputDevice"></select>
+      <p id="btWarning" class="hint warn" hidden>🎧 Bluetooth aqui é retorno pessoal, para estudar sem cabo — não é palco. Ele soma cerca de 120–240 ms que o navegador não mede. O codec (SBC/AAC/aptX) também não é exposto pela Web API: se o fone tiver modo de baixa latência, ligue nas configurações Bluetooth do Android.</p>
+      <p id="precheck" class="hint precheck"></p>
 
-  <section class="card">
-    <h2>Nível</h2>
-    <label for="gain">Input gain <span id="gainVal">1,00×</span></label>
-    <input id="gain" type="range" min="0" max="2" step="0.01" value="1">
-    <label for="volume">Master <span id="volumeVal">85%</span></label>
-    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85">
-    <p class="hint">Limitador ligado: −6 dB, razão 12:1. Protege o fone de picos.</p>
-  </section>
+      <h2 class="settings-subtitle">Entrada</h2>
+      <label for="gain">Input gain <span id="gainVal">0,0 dB</span></label>
+      <input id="gain" type="range" min="0" max="2" step="0.01" value="1">
+      <p class="hint">Ajuste fino depois da fonte: se o medidor saturar, baixe primeiro o nível de saída USB do Ampero — gain aqui não desfaz clip. Master fica salvo neste aparelho; limitador de proteção (−6 dB, 12:1) só segura pico, não é efeito.</p>
 
-  <footer class="footer">AmpBass • PWA • funciona offline depois da primeira visita</footer>
+      <h2 class="settings-subtitle">EQ simples — 3 bandas</h2>
+      <label for="eqLow">Graves <span id="eqLowVal">0 dB</span></label>
+      <input id="eqLow" type="range" min="-12" max="12" step="1" value="0">
+      <label for="eqMid">Médios <span id="eqMidVal">0 dB</span></label>
+      <input id="eqMid" type="range" min="-12" max="12" step="1" value="0">
+      <label for="eqHigh">Agudos <span id="eqHighVal">0 dB</span></label>
+      <input id="eqHigh" type="range" min="-12" max="12" step="1" value="0">
+      <p class="hint">O EQ que já existia, para ajustar o retorno ao fone. Nada de efeito novo: o AmpBass continua básico.</p>
+    </div>
+  </details>
+
+  <footer class="footer">
+    AmpBass • PWA offline depois da primeira visita
+    <span class="shortcuts">Notebook: Espaço liga/desliga · M mic · ↑/↓ master · R dispositivos</span>
+  </footer>
 </main>
 <script src="app.js"></script>
 </body>
