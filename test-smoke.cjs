@@ -84,7 +84,7 @@ check('atalhos de notebook', js.includes("event.code === 'Space'") && js.include
 check('mesma chave de ajustes da v2', js.includes("SETTINGS_KEY = 'ampbass-settings-v2'"));
 check('sem CDN', !/https?:\/\//.test(html.replace('david-casimiro.github.io', '')));
 check('service worker network-first', sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'));
-check('cache versionado novo', sw.includes("ampbass-v5"));
+check('cache versionado novo', sw.includes("ampbass-v6"));
 check('manifest instalável', manifest.display === 'standalone' && Boolean(manifest.name));
 check('tema segue o sistema', css.includes('prefers-color-scheme: dark'));
 check('safe areas', css.includes('safe-area-inset-bottom') && css.includes('safe-area-inset-top'));
@@ -109,6 +109,24 @@ check('eyebrow e chips pill dos espaços',
   html.includes('class="eyebrow"') && css.includes('border-radius: 999px'));
 check('primário cobre com texto grafite',
   css.includes('.power { background: var(--accent-bright) !important; color: var(--on-accent) !important;'));
+
+/* Logo Casium (grafite + cobre, sem emoji) */
+const iconSvg = read('icon.svg');
+const maskableSvg = read('icon-maskable.svg');
+check('logo vetorial Casium (cobre sobre grafite, sem emoji/azul)',
+  iconSvg.includes('#c47b3a') && iconSvg.includes('#131315') &&
+  !iconSvg.includes('🎸') && !/#2563eb|#60a5fa|blue/i.test(iconSvg));
+check('logo maskable com zona segura',
+  maskableSvg.includes('scale(0.78)') && maskableSvg.includes('#c47b3a'));
+check('manifest aponta logo any + maskable',
+  manifest.icons.some((i) => i.src === 'icon.svg' && i.purpose === 'any') &&
+  manifest.icons.some((i) => i.src === 'icon-maskable.svg' && i.purpose === 'maskable'));
+check('logo no header, favicon e og:image',
+  html.includes('class="brandMark" src="icon.svg"') &&
+  html.includes('rel="icon" type="image/svg+xml" href="icon.svg"') &&
+  html.includes('property="og:image" content="icon.svg"'));
+check('service worker cacheia a logo nova',
+  sw.includes("'./icon.svg'") && sw.includes("'./icon-maskable.svg'"));
 
 console.log(`\n${passed} ok, ${failed} falhas`);
 process.exit(failed ? 1 : 0);

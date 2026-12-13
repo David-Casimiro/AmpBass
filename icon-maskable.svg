@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AmpBass">
+  <!-- Versão maskable da logo AmpBass: fundo grafite sangrado e símbolo
+       dentro da zona segura (80%), para o Android recortar sem cortar. -->
+  <defs>
+    <linearGradient id="copper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8b07d"/>
+      <stop offset="45%" stop-color="#c47b3a"/>
+      <stop offset="100%" stop-color="#8f5524"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b2b2f"/>
+      <stop offset="100%" stop-color="#131315"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#graphite)"/>
+  <g transform="translate(56.3 56.3) scale(0.78)">
+    <path d="M146 390 L256 122 L366 390" fill="none" stroke="url(#copper)" stroke-width="56" stroke-linejoin="miter" stroke-linecap="butt"/>
+    <polyline points="182,324 220,324 240,282 264,356 282,324 330,324" fill="none" stroke="#e8b07d" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="366" cy="390" r="17" fill="#131315"/>
+    <circle cx="366" cy="390" r="10" fill="#e8b07d"/>
+  </g>
+</svg>

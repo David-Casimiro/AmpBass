@@ -1,5 +1,7 @@
 # AmpBass — retorno pessoal do contrabaixo
 
+<p align="center"><img src="icon.svg" alt="Logo do AmpBass: A angular em cobre sobre grafite, travessa em onda sonora" width="160"></p>
+
 O celular como retorno de fone para o contrabaixo: ligou o Ampero Mini via USB, abriu o app, ouviu. Básico de propósito — sem efeito novo.
 
 **Site:** https://david-casimiro.github.io/AmpBass/
@@ -16,6 +18,7 @@ PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web 
 - **Latência sem mentira:** mostra a estimativa de saída do navegador e avisa que o Bluetooth soma ~120–240 ms por fora, sem o navegador medir. Codec (SBC/AAC/aptX) a Web API não expõe — o app diz isso e aponta o modo de baixa latência do Android/fone.
 - **Operação:** tela acesa (Wake Lock) enquanto ligado, ações grandes na zona do polegar, tema claro/escuro seguindo o sistema, safe areas, layout largo no notebook com atalhos (Espaço, M, ↑/↓, R).
 - **Visual:** mesma interface do SynTeclado — identidade da Casium (grafite + cobre, IBM Plex Sans/Mono, sem azul) com o padrão de componentes dos espaços do David (cartões de raio 14, chips, marca espaçada, eyebrow uppercase), alternância Tocar/Ajustar lembrada ao reabrir e grupos que abrem sozinhos no notebook. Sem fonte externa: offline continua de verdade.
+- **Logo:** "A" angular em cobre sobre grafite, travessa em onda sonora e nó da Casium no pé — irmã do "C" do CASIUM AI, vetor em `icon.svg` (+ `icon-maskable.svg` para recorte do Android). Ícone, favicon, header e manifest usam a mesma logo.
 - **Confiabilidade:** se a entrada cair (cabo USB), o app avisa, mostra **Reconectar** e tenta sozinho quando o dispositivo reaparece; erro sempre visível com próximo passo; precheck de HTTPS/captura/Web Audio/tela acesa.
 - EQ simples de 3 bandas (o que já existia), input gain, master salvo no aparelho e limitador de proteção (−6 dB, 12:1 — segura pico para proteger o fone, não é efeito).
 - Instala como app e funciona offline depois da primeira visita; service worker network-first, então versão nova não fica presa em cache velho.
@@ -31,7 +34,7 @@ PWA mobile-first, sem CDN e sem backend: o áudio da entrada USB passa pela Web 
 
 HTML · CSS · JavaScript (sem framework, sem CDN) · Web Audio API · PWA (manifest + service worker) · GitHub Pages
 
-Arquivos: `index.html` (interface), `styles.css` (visual mobile-first + notebook), `app.js` (motor de áudio e operação), `sw.js` (offline network-first), `manifest.webmanifest` + `icon.svg` (instalação), `test-smoke.cjs` (verificação estática).
+Arquivos: `index.html` (interface), `styles.css` (visual mobile-first + notebook), `app.js` (motor de áudio e operação), `sw.js` (offline network-first), `manifest.webmanifest` + `icon.svg`/`icon-maskable.svg` (logo e instalação), `test-smoke.cjs` (verificação estática).
 
 ## O que aprendi
 

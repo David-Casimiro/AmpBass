@@ -56,7 +56,9 @@ body { padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r))
   max-width: 1280px; margin: 0 auto; }
 
 /* Marca espaçada, como a do SynTeclado/Casium */
-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brandMark { width: 44px; height: 44px; border-radius: 11px; flex: none; }
 h1 { margin: 0; line-height: 1.05; }
 h1 strong { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: .24em; }
 h1 span { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace;
