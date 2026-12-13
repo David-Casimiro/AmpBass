@@ -65,12 +65,30 @@ check('atalhos de notebook', js.includes("event.code === 'Space'") && js.include
 check('mesma chave de ajustes da v2', js.includes("SETTINGS_KEY = 'ampbass-settings-v2'"));
 check('sem CDN', !/https?:\/\//.test(html.replace('david-casimiro.github.io', '')));
 check('service worker network-first', sw.indexOf('fetch(event.request)') < sw.indexOf('caches.match(event.request)'));
-check('cache versionado novo', sw.includes("ampbass-v3"));
+check('cache versionado novo', sw.includes("ampbass-v4"));
 check('manifest instalável', manifest.display === 'standalone' && Boolean(manifest.name));
 check('tema segue o sistema', css.includes('prefers-color-scheme: dark'));
 check('safe areas', css.includes('safe-area-inset-bottom') && css.includes('safe-area-inset-top'));
 check('layout largo no notebook', css.includes('@media (min-width: 900px)'));
 check('alvos grandes', css.includes('min-height: 60px') && css.includes('min-height: 52px'));
+
+/* Estilo Casium + padrão dos espaços */
+check('tokens Casium grafite+cobre (claro e escuro)',
+  css.includes('--bg: #f2f1ee') && css.includes('--accent: #a05e2c') &&
+  css.includes('--bg: #131315') && css.includes('--accent: #cf8a4b') &&
+  css.includes('--graphite: #17171a'));
+check('tokens dos espaços (surface/dim/border/accent-soft/raio)',
+  css.includes('--surface:') && css.includes('--dim:') && css.includes('--border:') &&
+  css.includes('--accent-soft:') && css.includes('--radius: 14px'));
+check('sem azul do tema antigo',
+  !/#020617|#2563eb|#60a5fa|#0f172a|#eab308/.test(css + html));
+check('tipografia Casium sem fonte externa',
+  css.includes('"IBM Plex Sans"') && css.includes('"IBM Plex Mono"') &&
+  !/fonts\.googleapis|@import/.test(css + html));
+check('eyebrow e chips pill dos espaços',
+  html.includes('class="eyebrow"') && css.includes('border-radius: 999px'));
+check('primário cobre com texto grafite',
+  css.includes('.btn-power { background: var(--accent-bright); color: var(--on-accent)')); 
 
 console.log(`\n${passed} ok, ${failed} falhas`);
 process.exit(failed ? 1 : 0);
